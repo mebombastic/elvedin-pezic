@@ -60,11 +60,11 @@ header.slim.over button{color:#fff}header.slim:not(.over) button{background:#fff
 @media(min-width:900px){.stat{position:absolute;right:var(--end);bottom:56px;text-align:right;max-width:280px}.panel>.in{margin-block:auto}}
 /* the photo lands bright and empty, then darkens as the text slides in from both sides */
 .js .panel::before{opacity:.25;transition:opacity .5s}.js .panel.on::before{opacity:1;transition:opacity .9s .15s}
-.js .panel .in>*{opacity:0;transition:background .2s}
-.js .panel h1,.js .panel h2{transform:translateX(-170px)}.js .panel .lead{transform:translateX(190px)}.js .panel .btn{transform:translateY(46px)}.js .panel .car{transform:translateX(150px)}
-.js .panel .stat{opacity:0}.js .panel.on .stat{opacity:1;transition:opacity .7s .5s}
-.js .panel.on .in>*{opacity:1;transform:none;transition:transform .9s cubic-bezier(.22,.8,.24,1) var(--w,.15s),opacity .8s var(--w,.15s),background .2s}
-.panel .lead{--w:.25s}.panel .btn{--w:.4s}.panel .car{--w:.5s}
+/* title from the left, text from the right .3s later, button from below .6s later; dots and number stay visible */
+.js .panel :is(h1,h2,.lead,.in>.btn,.track){opacity:0}
+.js .panel :is(h1,h2){transform:translateX(-100%)}.js .panel .lead{transform:translateX(100%)}.js .panel .in>.btn{transform:translateY(124px)}.js .panel .track{transform:translateY(18px)}
+.js .panel.on :is(h1,h2,.lead,.in>.btn,.track){opacity:1;transform:none;transition:transform 1s ease var(--w,0s),opacity 1s ease var(--w,0s),background .2s}
+.panel .lead{--w:.3s}.panel .in>.btn{--w:.6s}.panel .track{--w:.9s}
 
 .hub>.in,#contact>.in,footer{padding-left:var(--side);padding-right:var(--end)}
 #hub{padding-top:clamp(104px,15vh,170px)}

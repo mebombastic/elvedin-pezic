@@ -154,20 +154,20 @@ const CONTACT = {
     const to = +el.dataset.n, d = +el.dataset.d, t0 = performance.now(), me = el.run = (el.run || 0) + 1;
     const step = t => {
       if (me !== el.run) return;
-      const k = Math.min(1, Math.max(0, (t - t0) / 1600));
+      const k = Math.min(1, Math.max(0, (t - t0) / 2200));
       el.textContent = num(to * (1 - (1 - k) ** 3), d);
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   };
-  // plays each time a section arrives, and resets once it has left
+  // plays each time a section arrives: the number while it glides in, the text once it has landed
   const seen = new IntersectionObserver(es => es.forEach(e => {
-    const p = e.target, n = $('[data-n]', p);
-    if (e.intersectionRatio >= .6 && !p.classList.contains('on')) {
-      p.classList.add('on');
-      if (n && !calm) count(n);
-    } else if (e.intersectionRatio < .03) p.classList.remove('on');
-  }), { threshold: [0, .03, .6, .7] });
+    const p = e.target, n = $('[data-n]', p), has = c => p.classList.contains(c);
+    const cover = e.intersectionRect.height / (e.rootBounds ? e.rootBounds.height : page.clientHeight);
+    if (cover >= .5 && !has('near')) { p.classList.add('near'); if (n && !calm) count(n); }
+    if (cover >= .93) p.classList.add('on');
+    if (cover < .03) p.classList.remove('on', 'near');
+  }), { threshold: Array.from({ length: 41 }, (_, i) => i / 40) });
   $$('.panel').forEach(p => seen.observe(p));
 
   // carousels
