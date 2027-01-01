@@ -1,4 +1,4 @@
-// Fill these in. Anything left empty shows as "to be added" on the page.
+// Fill these in. Anything left empty shows as "uskoro" / "së shpejti" on the page.
 const CONTACT = {
   phone: '',    // e.g. '+000 00 000 000'
   whatsapp: '', // digits only, with country code
@@ -18,16 +18,41 @@ const CONTACT = {
     email: v => 'mailto:' + v,
     address: v => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v)
   };
-  const label = { phone: 'Phone', whatsapp: 'WhatsApp', email: 'Email', address: 'Address', hours: 'Hours' };
+  const label = { phone: 'Telefon', whatsapp: 'WhatsApp', email: 'E-pošta', address: 'Adresa', hours: 'Radno vrijeme' };
   for (const k in CONTACT) {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = label[k];
     if (CONTACT[k] && link[k]) {
       const a = document.createElement('a');
       a.href = link[k](CONTACT[k]); a.textContent = CONTACT[k]; dd.append(a);
-    } else dd.textContent = CONTACT[k] || 'to be added';
+    } else dd.textContent = CONTACT[k] || 'uskoro';
     row.append(dt, dd); $('#details').append(row);
   }
+
+  // languages: the page is written in Bosnian, WORDS holds the others
+  const col = { bs: 0, sq: 1, en: 2 }, rowOf = new Map(WORDS.map(r => [r[0], r])), spots = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode, full = n.data, row = rowOf.get(full.trim());
+    if (row && !n.parentElement.closest('script,style')) spots.push(l => n.data = full.replace(full.trim(), () => row[col[l]]));
+  }
+  for (const a of ['aria-label', 'placeholder', 'alt']) $$('[' + a + ']').forEach(el => {
+    const row = rowOf.get(el.getAttribute(a));
+    if (row) spots.push(l => el.setAttribute(a, row[col[l]]));
+  });
+  let lang = 'bs';
+  const say = bs => rowOf.get(bs)[col[lang]];
+  const num = (v, d) => lang === 'en' ? v.toFixed(d) : v.toFixed(d).replace('.', ',');
+  const pick = $('#lang');
+  const setLang = l => {
+    lang = l in col ? l : 'bs';
+    document.documentElement.lang = lang; pick.value = lang;
+    spots.forEach(f => f(lang));
+    $$('img.lg').forEach(i => i.src = i.dataset[lang]);
+    $$('[data-n]').forEach(n => n.textContent = num(+n.dataset.n, +n.dataset.d));
+  };
+  pick.onchange = () => { setLang(pick.value); try { localStorage.setItem('lang', lang); } catch {} };
+  try { const l = localStorage.getItem('lang'); if (l) setLang(l); } catch {}
 
   // menu
   const menu = $('#menu'), burger = $('#burger'), head = $('header'), rail = $('#rail');
@@ -70,7 +95,7 @@ const CONTACT = {
     const to = +el.dataset.n, d = +el.dataset.d, t0 = performance.now();
     const step = t => {
       const k = Math.min(1, Math.max(0, (t - t0) / 1400));
-      el.textContent = (to * (1 - (1 - k) ** 3)).toFixed(d);
+      el.textContent = num(to * (1 - (1 - k) ** 3), d);
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -100,18 +125,21 @@ const CONTACT = {
 
   // side sheets and search
   const hits = $('#hits'), q = $('#q');
-  const index = [
-    ...$$('#menu a').map(a => ({ name: a.textContent, href: a.getAttribute('href'), text: a.textContent })),
-    ...$$('dialog[id^="g-"]').map(d => ({ name: $('h2', d).textContent, open: d.id, text: d.textContent }))
-  ];
-  index.forEach(o => {
-    const body = o.href && $('#s-' + o.href.slice(1));
-    o.text = (o.text + ' ' + (body ? body.textContent : '')).toLowerCase();
-  });
+  const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  let index = [];
+  const fill = () => {
+    index = [
+      ...$$('#menu a').map(a => {
+        const href = a.getAttribute('href'), d = $('#s-' + href.slice(1));
+        return { name: a.textContent, href, text: plain(a.textContent + ' ' + (d ? d.textContent : '')) };
+      }),
+      ...$$('dialog[id^="g-"]').map(d => ({ name: $('h2', d).textContent, open: d.id, text: plain(d.textContent) }))
+    ];
+  };
   const search = () => {
-    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = plain(q.value).split(/\s+/).filter(Boolean);
     const found = index.filter(o => words.every(w => o.text.includes(w)));
-    hits.replaceChildren(...(found.length ? found : [{ name: 'Nothing found. Try the name of an animal.' }]).map(o => {
+    hits.replaceChildren(...(found.length ? found : [{ name: say('Ništa nije pronađeno. Pokušajte s nazivom životinje.') }]).map(o => {
       const li = document.createElement('li'), el = document.createElement(o.href ? 'a' : o.open ? 'button' : 'p');
       if (o.href) el.href = o.href;
       if (o.open) el.dataset.open = o.open;
@@ -125,7 +153,7 @@ const CONTACT = {
     if (b) {
       setMenu(false);
       const n = document.getElementById(b.dataset.open);
-      if (n.id === 'search') { q.value = ''; search(); }
+      if (n.id === 'search') { q.value = ''; fill(); search(); }
       n.showModal(); n.scrollTop = 0;
       if (n.id === 'search') q.focus();
     }

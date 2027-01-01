@@ -103,3 +103,7 @@ dialog dl{margin:24px 0 32px}dialog dt{font-weight:700;font-size:19px;border-top
 .panel{background:#150d0a}.panel>img{height:60%}#start>img{height:78%}
 .panel::before{background:linear-gradient(#150d0a80,#150d0a00 18%,#150d0a00 30%,#150d0acc 47%,#150d0a 60%)}
 #start::before{background:linear-gradient(#150d0a00 36%,#150d0aa6 52%,#150d0a 78%)}}
+#lang{appearance:none;border:0;background:none;color:inherit;font:600 16px Urbanist,sans-serif;height:44px;width:50px;padding:0;text-align:center;text-align-last:center;cursor:pointer;border-radius:0}#lang option{color:var(--ink);background:#fff}
+header.slim #lang{pointer-events:auto}header.slim.over #lang{color:#fff}header.slim:not(.over) #lang{background:#fff}
+.btn{text-align:center}
+@media(max-width:480px){header{gap:0}.logo img{height:clamp(36px,10.5vw,42px)}}
