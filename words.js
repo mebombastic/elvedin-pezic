@@ -10,7 +10,7 @@ const WORDS = [
   ["Ovce", "Delet", "Sheep"],
   ["Korisni savjeti", "Këshilla të dobishme", "Hub"],
   ["Kontakt", "Kontakti", "Contact"],
-  ["Veterinar za domaće životinje i kućne ljubimce. Od štale do dnevnog boravka, svaka životinja dobija istu pažnju.", "Veteriner për kafshë ferme dhe kafshë shtëpiake. Nga stalla te dhoma e ndenjes, çdo kafshë merr të njëjtin kujdes.", "Veterinarian for farm animals and pets. From the barn to the living room, every animal gets the same careful hands."],
+  ["Veterinar za domaće životinje i kućne ljubimce.", "Veteriner për kafshë ferme dhe kafshë shtëpiake.", "Veterinarian for farm animals and pets."],
   ["Dogovorite posjetu", "Caktoni një vizitë", "Arrange a visit"],
   ["Pročitajte više", "Lexoni më shumë", "Read more"],
   ["Domaće životinje", "Kafshët e fermës", "Farm animals"],

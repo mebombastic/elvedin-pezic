@@ -70,25 +70,35 @@ const CONTACT = {
 
   // header: full logo at the top and when scrolling up, red square when scrolling down
   const stops = $$('.panel,#hub'), links = $$('a', rail), contact = $('#contact');
-  let last = scrollY, slim = false, queued = false;
+  let last = scrollY, slim = false, queued = false, shown = -1, boxes = [], red;
+  const set = (el, c, on) => { if (el.classList.contains(c) !== on) el.classList.toggle(c, on); };
   function paint() {
     queued = false;
     const y = scrollY, mid = innerHeight / 2;
     if (Math.abs(y - last) > 6) { slim = y > last && y > 40; last = y; }
     if (y < 40) slim = false;
-    head.classList.toggle('slim', slim && menu.hidden);
-    const under = el => { const r = el.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; };
-    head.classList.toggle('over', [...stops.slice(0, -1), contact].some(under));
+    set(head, 'slim', slim && menu.hidden);
+    const under = b => b.top <= y + 36 && b.end > y + 36;
+    set(head, 'over', boxes.slice(0, -1).some(under) || under(red));
     let now = 0;
-    stops.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) now = i; });
-    links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-    rail.classList.toggle('dark', now === stops.length - 1);
-    rail.classList.toggle('onred', contact.getBoundingClientRect().top < mid + 190);
+    boxes.forEach((b, i) => { if (b.top <= y + mid) now = i; });
+    if (now !== shown) {
+      shown = now;
+      links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    }
+    set(rail, 'dark', now === stops.length - 1);
+    set(rail, 'onred', red.top < y + mid + 190);
+  }
+  // positions are measured only when the layout changes, so scrolling stays light
+  function measure() {
+    const box = el => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, end: r.bottom + scrollY }; };
+    boxes = stops.map(box); red = box(contact); paint();
   }
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
   addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', ask);
-  paint();
+  new ResizeObserver(measure).observe(document.body);
+  addEventListener('resize', measure);
+  measure();
 
   // text slides in, numbers count up
   const count = el => {
@@ -106,7 +116,7 @@ const CONTACT = {
     const n = $('[data-n]', e.target);
     if (n && !calm) count(n);
     seen.unobserve(e.target);
-  }), { threshold: .35 });
+  }), { threshold: .15 });
   $$('.panel').forEach(p => seen.observe(p));
 
   // carousels
