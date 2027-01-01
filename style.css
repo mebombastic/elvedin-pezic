@@ -116,3 +116,8 @@ dialog dl{margin:24px 0 32px}dialog dt{font-weight:700;font-size:19px;border-top
 header.slim #lang{pointer-events:auto}header.slim.over #lang{color:#fff}header.slim:not(.over) #lang{background:#fff}
 .btn{text-align:center}
 @media(max-width:480px){header{gap:0}.logo img{height:clamp(36px,10.5vw,42px)}}
+.btn.white{grid-auto-flow:column;gap:10px;justify-content:center;background:#fff;color:#1a1a1a;margin-top:28px;font-weight:700}.btn.white:hover{background:#f3f3f3}
+.wa{width:26px;height:26px;color:#128c4b}.wa .f{fill:currentColor;stroke:none}
+#details a{display:inline-block;padding:3px 0;text-underline-offset:4px}
+#details>div{align-items:baseline}
+@media(max-width:420px){#details{font-size:15.5px}#details>div{grid-template-columns:92px minmax(0,1fr);gap:8px}}

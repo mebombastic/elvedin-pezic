@@ -1,10 +1,10 @@
 // Fill these in. Anything left empty shows as "uskoro" / "së shpejti" on the page.
 const CONTACT = {
-  phone: '',    // e.g. '+000 00 000 000'
-  whatsapp: '', // digits only, with country code
-  email: '',
-  address: '',
-  hours: ''
+  phone: '+383 49 267 587',
+  whatsapp: '+383 49 267 587',
+  email: 'huduti321@gmail.com',
+  address: 'Izvor 14, Rečane, Prizren',
+  hours: '15:00 – 23:00'
 };
 
 {
@@ -25,6 +25,8 @@ const CONTACT = {
     if (CONTACT[k] && link[k]) {
       const a = document.createElement('a');
       a.href = link[k](CONTACT[k]); a.textContent = CONTACT[k]; dd.append(a);
+      if (k === 'whatsapp') a.dataset.wa = '';
+      if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
     } else dd.textContent = CONTACT[k] || 'uskoro';
     row.append(dt, dd); $('#details').append(row);
   }
@@ -44,15 +46,21 @@ const CONTACT = {
   const say = bs => rowOf.get(bs)[col[lang]];
   const num = (v, d) => lang === 'en' ? v.toFixed(d) : v.toFixed(d).replace('.', ',');
   const pick = $('#lang');
+  // every WhatsApp link opens a chat with a first message in the visitor's language
+  const hello = () => $$('[data-wa]').forEach(a =>
+    a.href = link.whatsapp(CONTACT.whatsapp) + '?text=' + encodeURIComponent(say('Dobar dan, želim dogovoriti posjetu.')));
   const setLang = l => {
     lang = l in col ? l : 'bs';
     document.documentElement.lang = lang; pick.value = lang;
     spots.forEach(f => f(lang));
+    hello();
     $$('img.lg').forEach(i => i.src = i.dataset[lang]);
     $$('[data-n]').forEach(n => n.textContent = num(+n.dataset.n, +n.dataset.d));
   };
   pick.onchange = () => { setLang(pick.value); try { localStorage.setItem('lang', lang); } catch {} };
   try { const l = localStorage.getItem('lang'); if (l) setLang(l); } catch {}
+
+  hello();
 
   // menu
   const menu = $('#menu'), burger = $('#burger'), head = $('header'), rail = $('#rail');
