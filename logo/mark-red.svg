@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 20 160 156" role="img" aria-label="Servet Huduti, veterinarian"><mask id="a"><path fill="#000" d="M0 0H200V200H0Z"/><g fill="#fff">
+<path d="M97 56 C86 53 76 52 69 57 C54 57 43 47 41 30 C30 47 36 66 56 73 C42 69 28 71 18 80 C27 95 43 99 58 94 C59 110 63 120 61 134 C59 154 74 168 97 168 Z"/>
+<path d="M103 56 C112 56 121 61 128 65 L158 34 C164 54 166 74 163 92 C170 124 148 160 103 164 Z"/></g>
+<g fill="#000"><ellipse cx="76" cy="98" rx="6" ry="7.5"/><ellipse cx="82" cy="143" rx="5" ry="7.5" transform="rotate(18 82 143)"/>
+<path d="M119 103 C121 91 138 85 149 93 C149 107 131 114 119 103Z"/><path d="M103 127 H114 C113 134 108 138 103 139Z"/></g>
+<g stroke="#000" stroke-width="4" stroke-linecap="round" fill="none"><path d="M124 131 L147 126"/><path d="M124 140 L142 142"/></g></mask><path fill="#e0201f" mask="url(#a)" d="M0 0H200V200H0Z"/></svg>
