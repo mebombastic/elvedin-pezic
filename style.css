@@ -17,7 +17,6 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 header{position:fixed;inset:0 0 auto;height:72px;z-index:20;display:flex;align-items:center;gap:8px;padding:0 max(10px,calc(var(--end) - 22px)) 0 18px;background:#fff;transition:background .3s,color .3s}
 .logo{margin-right:auto;transition:opacity .25s}.logo img{height:50px;width:auto}
 .sq{position:absolute;left:18px;top:8px;width:60px;height:60px;transform:translateY(-90px);transition:transform .35s}.sq svg{display:block;stroke:none}
-.sq svg g[stroke]{stroke:var(--red)}
 header button{width:44px;height:44px;display:grid;place-items:center}header button svg{width:25px}
 header.slim{background:none;pointer-events:none}header.slim>.logo{opacity:0;visibility:hidden}header.slim>.sq{transform:none;pointer-events:auto}header.slim button{pointer-events:auto}
 header.slim.over button{color:#fff}header.slim:not(.over) button{background:#fff}
