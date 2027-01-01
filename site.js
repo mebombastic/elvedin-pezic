@@ -1,7 +1,7 @@
 // Fill these in. Anything left empty shows as "uskoro" / "së shpejti" on the page.
 const CONTACT = {
   phone: '+383 49 267 587',
-  whatsapp: '+383 49 267 587',
+  whatsapp: '+383 44 497 633',
   email: 'huduti321@gmail.com',
   address: 'Izvor 14, Rečane, Prizren',
   days: 'Svaki dan', // must be a Bosnian phrase from words.js
