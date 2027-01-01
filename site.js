@@ -59,7 +59,6 @@ const CONTACT = {
   const setMenu = open => {
     menu.hidden = !open;
     burger.setAttribute('aria-expanded', open);
-    document.body.style.overflow = open ? 'hidden' : '';
     paint();
   };
   burger.onclick = () => setMenu(menu.hidden);
@@ -69,12 +68,12 @@ const CONTACT = {
   });
 
   // header: full logo at the top and when scrolling up, red square when scrolling down
-  const stops = $$('.panel,#hub'), links = $$('a', rail), contact = $('#contact');
-  let last = scrollY, slim = false, queued = false, shown = -1, boxes = [], red;
+  const page = $('#page'), stops = $$('.panel,#hub'), links = $$('a', rail), contact = $('#contact');
+  let last = 0, slim = false, queued = false, shown = -1, boxes = [], red;
   const set = (el, c, on) => { if (el.classList.contains(c) !== on) el.classList.toggle(c, on); };
   function paint() {
     queued = false;
-    const y = scrollY, mid = innerHeight / 2;
+    const y = page.scrollTop, mid = page.clientHeight / 2;
     if (Math.abs(y - last) > 6) { slim = y > last && y > 40; last = y; }
     if (y < 40) slim = false;
     set(head, 'slim', slim && menu.hidden);
@@ -91,32 +90,84 @@ const CONTACT = {
   }
   // positions are measured only when the layout changes, so scrolling stays light
   function measure() {
-    const box = el => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, end: r.bottom + scrollY }; };
+    const box = el => { const r = el.getBoundingClientRect(); return { top: r.top + page.scrollTop, end: r.bottom + page.scrollTop }; };
     boxes = stops.map(box); red = box(contact); paint();
   }
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
-  addEventListener('scroll', ask, { passive: true });
-  new ResizeObserver(measure).observe(document.body);
+  page.addEventListener('scroll', ask, { passive: true });
+  const sizes = new ResizeObserver(measure);
+  [page, ...$$('.panel,.end')].forEach(el => sizes.observe(el));
   addEventListener('resize', measure);
   measure();
 
+  // mouse wheel and keyboard: one step, one section (touch uses the browser's own snapping)
+  let moving = 0, runs = 0, movedAt = 0, wheelAt = 0, wheelWas = 0;
+  const glide = to => {
+    const from = page.scrollTop, t0 = performance.now(), time = calm ? 1 : 800, me = moving = ++runs;
+    movedAt = t0;
+    page.style.scrollSnapType = 'none';
+    const step = t => {
+      if (me !== moving) return;
+      const k = Math.min(1, Math.max(0, (t - t0) / time));
+      page.scrollTo({ top: from + (to - from) * (1 - (1 - k) ** 4), behavior: 'instant' });
+      if (k < 1) requestAnimationFrame(step);
+      else { page.style.scrollSnapType = ''; moving = 0; }
+    };
+    requestAnimationFrame(step);
+  };
+  // the next section in this direction, or undefined when the page should scroll by itself
+  const nextStop = dir => {
+    const y = page.scrollTop, end = boxes.length - 1;
+    let i = 0;
+    boxes.forEach((b, k) => { if (b.top <= y + 4) i = k; });
+    if (i === end && (dir > 0 || y > boxes[end].top + 4)) return;
+    if (i < end && dir > 0 && boxes[i].end > y + page.clientHeight + 4) return;
+    if (dir < 0 && y > boxes[i].top + 4) return boxes[i].top;
+    return boxes[i + dir] && boxes[i + dir].top;
+  };
+  page.addEventListener('wheel', e => {
+    if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const now = performance.now(), d = Math.abs(e.deltaY), since = now - movedAt;
+    const sameSwipe = now - wheelAt < 120 && d <= wheelWas * 1.2 && !(since > 1100 && d > 40);
+    wheelAt = now; wheelWas = d;
+    if (moving) { e.preventDefault(); return; }
+    const to = nextStop(Math.sign(e.deltaY));
+    if (to === undefined) { if (since < 1100 && sameSwipe) e.preventDefault(); return; }
+    e.preventDefault();
+    if (!(sameSwipe && since < 2500)) glide(to);
+  }, { passive: false });
+  page.addEventListener('touchstart', () => {
+    if (moving) { moving = 0; page.style.scrollSnapType = ''; }
+  }, { passive: true });
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || $('dialog[open]') || !menu.hidden || e.target.closest('input,select,button,a,.track')) return;
+    const dir = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!dir) return;
+    if (moving) { e.preventDefault(); return; }
+    const to = nextStop(dir);
+    if (to !== undefined) { e.preventDefault(); glide(to); }
+  });
+  if (!location.hash) page.focus({ preventScroll: true });
+
   // text slides in, numbers count up
   const count = el => {
-    const to = +el.dataset.n, d = +el.dataset.d, t0 = performance.now();
+    const to = +el.dataset.n, d = +el.dataset.d, t0 = performance.now(), me = el.run = (el.run || 0) + 1;
     const step = t => {
-      const k = Math.min(1, Math.max(0, (t - t0) / 1400));
+      if (me !== el.run) return;
+      const k = Math.min(1, Math.max(0, (t - t0) / 1600));
       el.textContent = num(to * (1 - (1 - k) ** 3), d);
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   };
+  // plays each time a section arrives, and resets once it has left
   const seen = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('on');
-    const n = $('[data-n]', e.target);
-    if (n && !calm) count(n);
-    seen.unobserve(e.target);
-  }), { threshold: .15 });
+    const p = e.target, n = $('[data-n]', p);
+    if (e.intersectionRatio >= .6 && !p.classList.contains('on')) {
+      p.classList.add('on');
+      if (n && !calm) count(n);
+    } else if (e.intersectionRatio < .03) p.classList.remove('on');
+  }), { threshold: [0, .03, .6, .7] });
   $$('.panel').forEach(p => seen.observe(p));
 
   // carousels
