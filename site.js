@@ -4,6 +4,7 @@ const CONTACT = {
   whatsapp: '+383 49 267 587',
   email: 'huduti321@gmail.com',
   address: 'Izvor 14, Rečane, Prizren',
+  days: 'Svaki dan', // must be a Bosnian phrase from words.js
   hours: '15:00 – 23:00'
 };
 
@@ -19,7 +20,7 @@ const CONTACT = {
     address: v => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v)
   };
   const label = { phone: 'Telefon', whatsapp: 'WhatsApp', email: 'E-pošta', address: 'Adresa', hours: 'Radno vrijeme' };
-  for (const k in CONTACT) {
+  for (const k in label) {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = label[k];
     if (CONTACT[k] && link[k]) {
@@ -27,7 +28,8 @@ const CONTACT = {
       a.href = link[k](CONTACT[k]); a.textContent = CONTACT[k]; dd.append(a);
       if (k === 'whatsapp') a.dataset.wa = '';
       if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
-    } else dd.textContent = CONTACT[k] || 'uskoro';
+    } else if (k === 'hours' && CONTACT.hours && CONTACT.days) dd.append(CONTACT.days, ', ' + CONTACT.hours);
+    else dd.textContent = CONTACT[k] || 'uskoro';
     row.append(dt, dd); $('#details').append(row);
   }
 

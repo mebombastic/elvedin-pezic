@@ -135,5 +135,6 @@ const WORDS = [
   ["uskoro", "së shpejti", "to be added"],
   ["Pozovite odmah", "Telefononi tani", "Call now"],
   ["Pišite na WhatsApp", "Shkruani në WhatsApp", "Write on WhatsApp"],
-  ["Dobar dan, želim dogovoriti posjetu.", "Përshëndetje, dua të caktoj një vizitë.", "Hello, I would like to arrange a visit."]
+  ["Dobar dan, želim dogovoriti posjetu.", "Përshëndetje, dua të caktoj një vizitë.", "Hello, I would like to arrange a visit."],
+  ["Svaki dan", "Çdo ditë", "Every day"]
 ];
